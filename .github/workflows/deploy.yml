@@ -1,0 +1,56 @@
+# Build and deploy the static site to GitHub Pages on every push to main.
+#
+# Two distinct jobs — `build` and `deploy` — so a deployment board (observifai)
+# watching this repo's Actions surface renders real, separate build + deploy
+# lanes with a real `github-pages` environment. No secrets: Pages uses the
+# workflow's own GITHUB_TOKEN. Enable once under Settings → Pages → "Build and
+# deployment" → Source: GitHub Actions.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+# Least privilege for a Pages deploy: read the repo, write Pages, mint the OIDC
+# token deploy-pages verifies.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One in-flight Pages deploy at a time; don't cancel a deploy mid-publish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site
+        run: |
+          set -eu
+          mkdir -p _site
+          cp -r public/. _site/
+          # Stamp real build provenance into the page — makes `build` an
+          # observable job with actual output, not a no-op.
+          sha="${GITHUB_SHA::7}"
+          now="$(date -u +'%Y-%m-%dT%H:%MZ')"
+          sed -i "s|>dev<|>${sha}<|; s|>local<|>${now}<|" _site/index.html
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

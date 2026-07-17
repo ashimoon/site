@@ -4,3 +4,6 @@
 title = "Armen Shimoon"
 theme = "dark"
 analytics = false
+
+# drift-cluster live exercise 192720
+feature_flag = true

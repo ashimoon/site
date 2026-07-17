@@ -2,5 +2,5 @@
 # Editing this advances main without redeploying → the board should show drift.
 [site]
 title = "Armen Shimoon"
-theme = "auto"
+theme = "dark"
 analytics = false

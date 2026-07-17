@@ -1,0 +1,6 @@
+# Runtime config the observe board watches for drift (config/** in driftPaths).
+# Editing this advances main without redeploying → the board should show drift.
+[site]
+title = "Armen Shimoon"
+theme = "auto"
+analytics = false
